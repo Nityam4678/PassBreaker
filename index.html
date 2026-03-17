@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Password Cracking Simulator | CyberSec Edu</title>
+  <meta name="description" content="An interactive educational tool that simulates brute force and dictionary attacks to teach users about password security." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ===== ANIMATED BACKGROUND ===== -->
+  <div class="bg-grid"></div>
+  <canvas id="matrix-canvas"></canvas>
+
+  <!-- ===== HEADER ===== -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">🔐</span>
+        <span class="logo-text">Pass<span class="accent">Breaker</span></span>
+      </div>
+      <p class="tagline">Educational Password Security Simulator</p>
+    </div>
+  </header>
+
+  <!-- ===== MAIN CONTENT ===== -->
+  <main class="main-container">
+
+    <!-- ===== HERO TITLE ===== -->
+    <section class="hero">
+      <h1 class="hero-title">
+        <span class="glitch" data-text="PASSWORD CRACKING">PASSWORD CRACKING</span>
+        <span class="hero-sub">SIMULATOR</span>
+      </h1>
+      <p class="hero-desc">Understand how weak passwords are cracked. Choose an attack type and see it in action.</p>
+    </section>
+
+    <!-- ===== MAIN CARD ===== -->
+    <div class="card-grid">
+
+      <!-- LEFT PANEL: Controls -->
+      <div class="card control-card">
+        <div class="card-header">
+          <span class="card-icon">⚙️</span>
+          <h2>Attack Configuration</h2>
+        </div>
+
+        <!-- Password Input -->
+        <div class="form-group">
+          <label for="password-input">Target Password</label>
+          <div class="input-wrapper">
+            <input
+              type="text"
+              id="password-input"
+              class="cyber-input"
+              placeholder="Enter any password to crack..."
+              autocomplete="off"
+            />
+            <button id="toggle-visibility" class="eye-btn" title="Toggle visibility" aria-label="Toggle password visibility">👁</button>
+          </div>
+          <small class="input-hint">Brute force can crack any password if the correct charset is selected. Longer = slower.</small>
+        </div>
+
+        <!-- Strength Meter -->
+        <div class="form-group">
+          <label>Password Strength</label>
+          <div class="strength-bar-track">
+            <div class="strength-bar-fill" id="strength-bar"></div>
+          </div>
+          <div class="strength-labels">
+            <span id="strength-label" class="strength-text">—</span>
+            <span id="strength-score" class="strength-score"></span>
+          </div>
+          <ul class="strength-criteria" id="strength-criteria">
+            <li id="crit-length" class="crit">8+ characters</li>
+            <li id="crit-upper" class="crit">Uppercase letters</li>
+            <li id="crit-lower" class="crit">Lowercase letters</li>
+            <li id="crit-number" class="crit">Numbers</li>
+            <li id="crit-special" class="crit">Special characters</li>
+          </ul>
+        </div>
+
+        <!-- Attack Type -->
+        <div class="form-group">
+          <label for="attack-type">Attack Type</label>
+          <div class="select-wrapper">
+            <select id="attack-type" class="cyber-select">
+              <option value="brute">🔢 Brute Force Attack</option>
+              <option value="dictionary">📖 Dictionary Attack</option>
+            </select>
+          </div>
+          <p id="attack-description" class="attack-desc">
+            Tries every possible combination of characters systematically.
+          </p>
+        </div>
+
+        <!-- Charset Toggles (Brute Force only) -->
+        <div class="form-group" id="charset-group">
+          <label>Character Set <span class="label-sub">(Brute Force)</span></label>
+          <div class="charset-toggles">
+            <button class="charset-btn active" data-charset="lower" type="button"
+              title="abcdefghijklmnopqrstuvwxyz">✓ Lowercase</button>
+            <button class="charset-btn" data-charset="upper" type="button"
+              title="ABCDEFGHIJKLMNOPQRSTUVWXYZ">A Uppercase</button>
+            <button class="charset-btn" data-charset="numbers" type="button"
+              title="0123456789"># Numbers</button>
+            <button class="charset-btn" data-charset="symbols" type="button"
+              title="!@#$%^&amp;*">! Symbols</button>
+          </div>
+          <small class="charset-preview" id="charset-preview">charset: abcdefghijklmnopqrstuvwxyz</small>
+        </div>
+
+        <!-- Speed Control -->
+        <div class="form-group">
+          <label for="speed-range">Simulation Speed: <span id="speed-value">Medium</span></label>
+          <input type="range" id="speed-range" class="cyber-range" min="1" max="5" value="3" />
+          <div class="speed-labels">
+            <span>Slow</span><span>Fast</span>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="btn-group">
+          <button id="start-btn" class="btn btn-primary">
+            <span class="btn-icon">▶</span> Start Attack
+          </button>
+          <button id="stop-btn" class="btn btn-danger" disabled>
+            <span class="btn-icon">■</span> Stop
+          </button>
+          <button id="reset-btn" class="btn btn-secondary">
+            <span class="btn-icon">↺</span> Reset
+          </button>
+        </div>
+      </div>
+
+      <!-- RIGHT PANEL: Output -->
+      <div class="card output-card">
+        <div class="card-header">
+          <span class="card-icon">💻</span>
+          <h2>Live Attack Console</h2>
+          <span class="status-badge" id="status-badge">IDLE</span>
+        </div>
+
+        <!-- Stats Panel -->
+        <div class="stats-grid">
+          <div class="stat-item">
+            <span class="stat-label">Attempts</span>
+            <span class="stat-value" id="stat-attempts">0</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Time Elapsed</span>
+            <span class="stat-value" id="stat-time">0.00s</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Current Guess</span>
+            <span class="stat-value mono" id="stat-current">—</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Status</span>
+            <span class="stat-value" id="stat-status">Idle</span>
+          </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="progress-section">
+          <div class="progress-label">
+            <span>Attack Progress</span>
+            <span id="progress-pct">0%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progress-fill"></div>
+            <div class="progress-glow" id="progress-glow"></div>
+          </div>
+        </div>
+
+        <!-- Console Output -->
+        <div class="console-wrapper">
+          <div class="console-toolbar">
+            <span class="console-dot red"></span>
+            <span class="console-dot yellow"></span>
+            <span class="console-dot green"></span>
+            <span class="console-title">attack_log.sh</span>
+            <button id="clear-console" class="console-clear-btn">Clear</button>
+          </div>
+          <div class="console-output" id="console-output" role="log" aria-live="polite">
+            <p class="console-line welcome"><span class="prompt">$</span> Ready. Configure attack and press <strong>Start Attack</strong>.</p>
+          </div>
+        </div>
+
+        <!-- Result Banner (hidden by default) -->
+        <div class="result-banner" id="result-banner" hidden>
+          <div class="result-icon" id="result-icon">✅</div>
+          <div class="result-text">
+            <h3 id="result-title">Password Cracked!</h3>
+            <p id="result-message"></p>
+          </div>
+        </div>
+
+      </div>
+    </div><!-- end card-grid -->
+
+    <!-- ===== EDUCATIONAL SECTION ===== -->
+    <section class="edu-section">
+      <h2 class="edu-title">🛡️ How to Stay Safe</h2>
+      <div class="edu-grid">
+        <div class="edu-card">
+          <div class="edu-icon">📏</div>
+          <h3>Use Long Passwords</h3>
+          <p>Every extra character exponentially increases crack time. Aim for 12+ characters.</p>
+        </div>
+        <div class="edu-card">
+          <div class="edu-icon">🔀</div>
+          <h3>Mix Character Types</h3>
+          <p>Combine uppercase, lowercase, numbers, and symbols like <code>P@ssw0rd!</code></p>
+        </div>
+        <div class="edu-card">
+          <div class="edu-icon">🎲</div>
+          <h3>Avoid Common Words</h3>
+          <p>Dictionary attacks break common words in milliseconds. Use random phrases instead.</p>
+        </div>
+        <div class="edu-card">
+          <div class="edu-icon">🔑</div>
+          <h3>Use a Password Manager</h3>
+          <p>Generate and store unique, complex passwords for every account securely.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="site-footer">
+    <p>⚠️ This tool is for <strong>educational purposes only</strong>.</p>
+    <p class="footer-copy">Built By Nityam Pal</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
