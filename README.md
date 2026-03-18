@@ -1,7 +1,7 @@
-# CrackLab 🔐
+# PassBreaker 🔐
 ### Interactive Password Attack Simulator
 
-CrackLab is a web-based educational cybersecurity tool that demonstrates how weak passwords can be cracked using common attack techniques such as Dictionary Attacks and Brute Force Attacks.
+PassBreaker is a web-based educational cybersecurity tool that demonstrates how weak passwords can be cracked using common attack techniques such as Dictionary Attacks and Brute Force Attacks.
 
 The simulator helps users understand password vulnerabilities and the importance of strong password practices.
 
@@ -29,7 +29,7 @@ The simulator helps users understand password vulnerabilities and the importance
 
 ## 🧠 Educational Purpose
 
-CrackLab is designed for educational purposes to demonstrate how attackers may attempt to guess weak passwords.
+PassBreaker is designed for educational purposes to demonstrate how attackers may attempt to guess weak passwords.
 
 It helps users learn:
 - Why weak passwords are dangerous
@@ -51,7 +51,7 @@ The application runs completely in the browser and does not require a backend.
 
 ## 📂 Project Structure
 
-CrackLab/
+PassBreaker/
 │
 ├── index.html
 ├── style.css
@@ -64,11 +64,11 @@ CrackLab/
 
 1. Clone the repository
 
-git clone https://github.com/yourusername/cracklab.git
+git clone https://github.com/yourusername/PassBreaker.git
 
 2. Open the project folder
 
-cd cracklab
+cd PassBreaker
 
 3. Open the file
 
